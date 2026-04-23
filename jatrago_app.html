@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>JatraGo</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #03bfff;
+    --blue-light: #b3e0f1;
+    --blue-pale: #e8f7fd;
+    --yellow: #ffc802;
+    --yellow-light: #fff5cc;
+    --dark: #0a1628;
+    --dark2: #1a2a45;
+    --gray: #6b7a99;
+    --gray-light: #f0f4f8;
+    --gray-mid: #dde3ed;
+    --white: #ffffff;
+    --green: #10b981;
+    --red: #ef4444;
+    --orange: #f97316;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: #0a0f1e;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Nunito Sans', sans-serif;
+    overflow: hidden;
+  }
+
+  .phone-shell {
+    width: 390px; height: 844px;
+    background: var(--white);
+    border-radius: 44px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 40px 120px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.08);
+  }
+
+  @media (max-width: 420px) {
+    html, body { background: var(--white); }
+    .phone-shell { width: 100vw; height: 100vh; border-radius: 0; box-shadow: none; }
+  }
+
+  /* STATUS BAR */
+  .status-bar {
+    height: 44px; background: transparent;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px;
+    position: absolute; top: 0; left: 0; right: 0; z-index: 100;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px; font-weight: 700;
+  }
+  .status-bar.dark { color: var(--dark); }
+  .status-bar.light { color: var(--white); }
+  .status-icons { display: flex; gap: 4px; align-items: center; }
+
+  /* SCREENS */
+  .screen {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    overflow: hidden;
+    display: none;
+    flex-direction: column;
+    transition: none;
+  }
+  .screen.active { display: flex; }
+
+  /* SCROLL CONTENT */
+  .scroll-content {
+    flex: 1; overflow-y: auto; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .scroll-content::-webkit-scrollbar { display: none; }
+
+  /* ── SPLASH ── */
+  #splash {
+    background: linear-gradient(160deg, #0a1628 0%, #03bfff 100%);
+    align-items: center; justify-content: center;
+    gap: 0;
+  }
+  .splash-logo {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .splash-icon {
+    width: 72px; height: 72px;
+    background: var(--blue);
+    border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Nunito', sans-serif;
+    font-size: 28px; font-weight: 900;
+    color: var(--yellow);
+    letter-spacing: -1px;
+    box-shadow: 0 8px 32px rgba(3,191,255,0.4);
+  }
+  .splash-name {
+    font-family: 'Nunito', sans-serif;
+    font-size: 38px; font-weight: 900;
+    color: var(--white);
+    letter-spacing: -1px;
+  }
+  .splash-tagline {
+    font-size: 15px; color: rgba(255,255,255,0.7);
+    font-weight: 600; letter-spacing: 0.5px;
+    margin-bottom: 60px;
+  }
+  .splash-dots { display: flex; gap: 8px; }
+  .splash-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  .splash-dot:nth-child(2) { animation-delay: 0.2s; }
+  .splash-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulse { 0%,100%{opacity:0.3} 50%{opacity:1} }
+
+  /* ── ONBOARDING ── */
+  #onboard {
+    background: var(--white);
+  }
+  .onboard-hero {
+    height: 380px;
+    background: linear-gradient(160deg, var(--dark) 0%, #0d4a6e 100%);
+    position: relative; overflow: hidden;
+    display: flex; align-items: flex-end;
+    padding: 28px;
+  }
+  .onboard-bg-circles {
+    position: absolute; top: -40px; right: -40px;
+  }
+  .ob-circle {
+    position: absolute; border-radius: 50%;
+    border: 1px solid rgba(3,191,255,0.2);
+  }
+  .ob-c1 { width: 220px; height: 220px; top: -20px; right: -40px; }
+  .ob-c2 { width: 140px; height: 140px; top: 60px; right: 40px; background: rgba(3,191,255,0.08); }
+  .ob-c3 { width: 80px; height: 80px; top: 30px; right: 20px; background: rgba(255,200,2,0.15); }
+  .onboard-emoji {
+    font-size: 80px; position: absolute;
+    top: 60px; right: 30px;
+    filter: drop-shadow(0 8px 24px rgba(0,0,0,0.3));
+  }
+  .onboard-text { position: relative; z-index: 2; }
+  .onboard-badge {
+    background: var(--yellow); color: var(--dark);
+    font-size: 10px; font-weight: 800;
+    padding: 4px 10px; border-radius: 20px;
+    display: inline-block; margin-bottom: 12px;
+    letter-spacing: 0.5px;
+  }
+  .onboard-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 28px; font-weight: 900;
+    color: var(--white); line-height: 1.15;
+    margin-bottom: 8px;
+  }
+  .onboard-sub {
+    font-size: 14px; color: rgba(255,255,255,0.65);
+    line-height: 1.5; font-weight: 600;
+  }
+  .onboard-dots-row {
+    display: flex; gap: 6px;
+    padding: 24px 28px 0;
+  }
+  .onboard-dot {
+    height: 4px; border-radius: 2px;
+    background: var(--gray-mid);
+    transition: all 0.3s;
+  }
+  .onboard-dot.active { background: var(--blue); width: 24px; }
+  .onboard-dot:not(.active) { width: 8px; }
+  .onboard-body {
+    padding: 20px 28px 0;
+    flex: 1;
+  }
+  .onboard-body p {
+    font-size: 14px; color: var(--gray);
+    line-height: 1.6; font-weight: 600;
+  }
+  .onboard-actions {
+    padding: 20px 28px 40px;
+    display: flex; gap: 12px;
+  }
+  .btn-skip {
+    flex: 1; height: 52px;
+    background: var(--gray-light);
+    border: none; border-radius: 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px; font-weight: 700;
+    color: var(--gray); cursor: pointer;
+  }
+  .btn-next {
+    flex: 2; height: 52px;
+    background: var(--blue);
+    border: none; border-radius: 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px; font-weight: 800;
+    color: var(--white); cursor: pointer;
+    box-shadow: 0 8px 24px rgba(3,191,255,0.35);
+  }
+
+  /* ── LOGIN ── */
+  #login {
+    background: var(--white);
+  }
+  .login-top {
+    height: 220px;
+    background: linear-gradient(135deg, var(--dark) 0%, #0d4a6e 100%);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 10px; padding-top: 44px;
+  }
+  .login-logo-mark {
+    width: 60px; height: 60px;
+    background: var(--blue);
+    border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Nunito', sans-serif;
+    font-size: 22px; font-weight: 900;
+    color: var(--yellow);
+    box-shadow: 0 8px 24px rgba(3,191,255,0.4);
+  }
+  .login-brand {
+    font-family: 'Nunito', sans-serif;
+    font-size: 26px; font-weight: 900;
+    color: var(--white);
+  }
+  .login-sub { font-size: 13px; color: rgba(255,255,255,0.6); font-weight: 600; }
+  .login-form {
+    flex: 1; padding: 28px 24px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .login-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 22px; font-weight: 900; color: var(--dark);
+    margin-bottom: 4px;
+  }
+  .input-group { display: flex; flex-direction: column; gap: 6px; }
+  .input-label { font-size: 12px; font-weight: 700; color: var(--gray); letter-spacing: 0.3px; }
+  .input-field {
+    height: 50px; background: var(--gray-light);
+    border: 1.5px solid transparent;
+    border-radius: 14px; padding: 0 16px;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 14px; font-weight: 600; color: var(--dark);
+    outline: none; transition: border-color 0.2s;
+    width: 100%;
+  }
+  .input-field:focus { border-color: var(--blue); background: var(--blue-pale); }
+  .btn-primary {
+    height: 54px; background: var(--blue);
+    border: none; border-radius: 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px; font-weight: 800;
+    color: var(--white); cursor: pointer;
+    box-shadow: 0 8px 24px rgba(3,191,255,0.35);
+    margin-top: 4px;
+  }
+  .divider-row {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 12px; color: var(--gray); font-weight: 600;
+  }
+  .divider-line { flex: 1; height: 1px; background: var(--gray-mid); }
+  .social-btns { display: flex; gap: 10px; }
+  .social-btn {
+    flex: 1; height: 48px;
+    background: var(--gray-light);
+    border: 1.5px solid var(--gray-mid);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px; cursor: pointer;
+    font-size: 13px; font-weight: 700; color: var(--dark);
+  }
+  .footer-link {
+    text-align: center; font-size: 13px; color: var(--gray); font-weight: 600;
+  }
+  .footer-link span { color: var(--blue); font-weight: 800; cursor: pointer; }
+
+  /* ── HOME FEED ── */
+  #home { background: var(--gray-light); }
+  .home-header {
+    background: var(--white);
+    padding: 50px 20px 16px;
+    border-bottom: 1px solid var(--gray-mid);
+  }
+  .home-header-top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .home-greeting { font-size: 13px; color: var(--gray); font-weight: 600; }
+  .home-name {
+    font-family: 'Nunito', sans-serif;
+    font-size: 20px; font-weight: 900; color: var(--dark);
+  }
+  .header-icons { display: flex; gap: 10px; }
+  .header-icon {
+    width: 38px; height: 38px;
+    background: var(--gray-light); border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; cursor: pointer;
+    position: relative;
+  }
+  .notif-badge {
+    position: absolute; top: -3px; right: -3px;
+    width: 16px; height: 16px;
+    background: var(--red); border-radius: 50%;
+    font-size: 9px; font-weight: 800; color: white;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid var(--white);
+  }
+  .search-bar {
+    height: 42px;
+    background: var(--gray-light);
+    border-radius: 12px;
+    display: flex; align-items: center;
+    padding: 0 14px; gap: 10px;
+    font-size: 13px; color: var(--gray); font-weight: 600;
+    cursor: pointer;
+  }
+  .chips-row {
+    display: flex; gap: 8px;
+    overflow-x: auto; padding: 12px 20px;
+    scrollbar-width: none;
+    background: var(--white);
+  }
+  .chips-row::-webkit-scrollbar { display: none; }
+  .chip {
+    white-space: nowrap; padding: 7px 14px;
+    border-radius: 20px; font-size: 12px; font-weight: 700;
+    cursor: pointer; border: 1.5px solid var(--gray-mid);
+    background: var(--white); color: var(--gray);
+    transition: all 0.2s;
+  }
+  .chip.active {
+    background: var(--blue); color: var(--white);
+    border-color: var(--blue);
+  }
+
+  .feed-section { padding: 16px 20px 8px; }
+  .section-label {
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px; font-weight: 900; color: var(--dark);
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .see-all { font-size: 12px; color: var(--blue); font-weight: 700; margin-left: auto; }
+
+  /* TRIP CARD */
+  .trip-card {
+    background: var(--white);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .trip-card:active { transform: scale(0.98); }
+  .trip-card-img {
+    height: 160px;
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 80px;
+  }
+  .trip-card-img.beach { background: linear-gradient(135deg, #0d6efd22, #03bfff44); }
+  .trip-card-img.forest { background: linear-gradient(135deg, #06603822, #10b98144); }
+  .trip-card-img.mountain { background: linear-gradient(135deg, #7c3aed22, #a78bfa44); }
+  .trip-card-badges {
+    position: absolute; top: 12px; left: 12px;
+    display: flex; gap: 6px;
+  }
+  .badge {
+    padding: 4px 10px; border-radius: 20px;
+    font-size: 10px; font-weight: 800;
+    backdrop-filter: blur(8px);
+  }
+  .badge-open { background: rgba(16,185,129,0.9); color: white; }
+  .badge-hot { background: rgba(255,200,2,0.95); color: var(--dark); }
+  .badge-premium { background: rgba(3,191,255,0.9); color: white; }
+  .badge-female { background: rgba(236,72,153,0.9); color: white; }
+  .spots-badge {
+    position: absolute; bottom: 12px; right: 12px;
+    background: rgba(10,22,40,0.85); color: white;
+    padding: 5px 10px; border-radius: 10px;
+    font-size: 11px; font-weight: 700;
+    backdrop-filter: blur(8px);
+  }
+  .trip-card-body { padding: 14px 16px; }
+  .trip-destination {
+    font-family: 'Nunito', sans-serif;
+    font-size: 17px; font-weight: 900; color: var(--dark);
+    margin-bottom: 4px;
+  }
+  .trip-meta-row {
+    display: flex; gap: 12px; margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .trip-meta {
+    font-size: 11px; color: var(--gray); font-weight: 600;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .trip-organizer {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .org-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--blue-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .org-name { font-size: 12px; font-weight: 700; color: var(--dark); }
+  .org-verified { font-size: 11px; color: var(--blue); }
+  .trip-price-row {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .trip-price {
+    font-family: 'Nunito', sans-serif;
+    font-size: 18px; font-weight: 900; color: var(--dark);
+  }
+  .price-label { font-size: 11px; color: var(--gray); font-weight: 600; }
+  .btn-join {
+    padding: 9px 20px;
+    background: var(--blue);
+    border: none; border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px; font-weight: 800;
+    color: var(--white); cursor: pointer;
+    box-shadow: 0 4px 12px rgba(3,191,255,0.3);
+  }
+
+  /* ── TRIP DETAIL ── */
+  #trip-detail { background: var(--gray-light); }
+  .detail-hero {
+    height: 240px; position: relative;
+    background: linear-gradient(135deg, #0a1628, #0d4a6e);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 100px;
+    overflow: hidden;
+  }
+  .detail-back {
+    position: absolute; top: 52px; left: 16px;
+    width: 36px; height: 36px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; cursor: pointer;
+    backdrop-filter: blur(8px);
+    color: white;
+  }
+  .detail-share {
+    position: absolute; top: 52px; right: 16px;
+    width: 36px; height: 36px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; cursor: pointer;
+    backdrop-filter: blur(8px);
+    color: white;
+  }
+  .detail-status {
+    position: absolute; bottom: 16px; left: 16px;
+    background: rgba(16,185,129,0.9);
+    color: white; padding: 5px 12px;
+    border-radius: 20px; font-size: 11px; font-weight: 800;
+  }
+  .detail-content { padding: 20px; }
+  .detail-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 22px; font-weight: 900; color: var(--dark);
+    margin-bottom: 6px;
+  }
+  .detail-org-row {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 16px;
+  }
+  .org-av2 {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--blue-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+
+  .stats-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 8px; margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--white);
+    border-radius: 14px; padding: 12px;
+  }
+  .stat-icon { font-size: 18px; margin-bottom: 4px; }
+  .stat-label { font-size: 10px; color: var(--gray); font-weight: 700; letter-spacing: 0.3px; }
+  .stat-value { font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 900; color: var(--dark); }
+
+  .section-card {
+    background: var(--white);
+    border-radius: 16px; padding: 16px;
+    margin-bottom: 12px;
+  }
+  .section-card-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px; font-weight: 900; color: var(--dark);
+    margin-bottom: 12px;
+  }
+  .include-item {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--dark);
+    font-weight: 600; margin-bottom: 7px;
+  }
+  .include-icon { font-size: 14px; }
+
+  .members-row { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+  .members-row::-webkit-scrollbar { display: none; }
+  .member-card {
+    min-width: 68px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  .member-av {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: var(--blue-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    border: 2px solid var(--white);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  .member-name { font-size: 10px; font-weight: 700; color: var(--dark); text-align: center; }
+  .member-badge { font-size: 9px; color: var(--blue); font-weight: 700; }
+  .add-member {
+    min-width: 48px; height: 48px; border-radius: 50%;
+    background: var(--gray-light);
+    border: 2px dashed var(--gray-mid);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; color: var(--gray);
+    margin-top: 2px;
+  }
+
+  .price-breakdown { margin-bottom: 8px; }
+  .price-row {
+    display: flex; justify-content: space-between;
+    font-size: 13px; color: var(--gray);
+    font-weight: 600; padding: 4px 0;
+    border-bottom: 1px solid var(--gray-light);
+  }
+  .price-row.total {
+    color: var(--dark); font-weight: 900;
+    font-size: 15px; border-bottom: none;
+    padding-top: 8px;
+  }
+
+  .join-bar {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: var(--white);
+    padding: 14px 20px 34px;
+    border-top: 1px solid var(--gray-mid);
+    display: flex; gap: 12px; align-items: center;
+    box-shadow: 0 -8px 24px rgba(0,0,0,0.08);
+  }
+  .join-price {
+    flex: 1;
+    font-family: 'Nunito', sans-serif;
+  }
+  .join-price-label { font-size: 11px; color: var(--gray); font-weight: 600; }
+  .join-price-val { font-size: 22px; font-weight: 900; color: var(--dark); }
+  .btn-join-big {
+    flex: 2; height: 52px;
+    background: var(--blue);
+    border: none; border-radius: 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px; font-weight: 800;
+    color: var(--white); cursor: pointer;
+    box-shadow: 0 8px 20px rgba(3,191,255,0.35);
+  }
+
+  /* ── CREATE BOARD ── */
+  #create { background: var(--white); }
+  .create-header {
+    background: var(--white);
+    padding: 50px 20px 16px;
+    border-bottom: 1px solid var(--gray-mid);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .back-btn {
+    width: 36px; height: 36px; border-radius: 12px;
+    background: var(--gray-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; cursor: pointer;
+  }
+  .screen-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 18px; font-weight: 900; color: var(--dark);
+  }
+  .create-form { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .form-label {
+    font-size: 12px; font-weight: 700; color: var(--gray);
+    margin-bottom: 6px; display: block; letter-spacing: 0.3px;
+  }
+  .form-input {
+    width: 100%; height: 48px;
+    background: var(--gray-light);
+    border: 1.5px solid transparent;
+    border-radius: 12px; padding: 0 14px;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 14px; font-weight: 600; color: var(--dark);
+    outline: none;
+  }
+  .form-textarea {
+    width: 100%; height: 90px;
+    background: var(--gray-light);
+    border: 1.5px solid transparent;
+    border-radius: 12px; padding: 12px 14px;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 14px; font-weight: 600; color: var(--dark);
+    outline: none; resize: none;
+  }
+  .select-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .select-option {
+    height: 44px; border-radius: 12px;
+    background: var(--gray-light);
+    border: 1.5px solid transparent;
+    display: flex; align-items: center; justify-content: center;
+    gap: 6px; font-size: 13px; font-weight: 700; color: var(--gray);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .select-option.sel {
+    background: var(--blue-pale);
+    border-color: var(--blue); color: var(--blue);
+  }
+  .stepper-row {
+    display: flex; align-items: center; gap: 16px;
+  }
+  .step-btn {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--gray-light); border: none;
+    font-size: 20px; font-weight: 700; color: var(--dark);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .step-val {
+    font-family: 'Nunito', sans-serif;
+    font-size: 22px; font-weight: 900; color: var(--dark);
+    min-width: 32px; text-align: center;
+  }
+  .create-submit {
+    height: 54px; background: var(--blue);
+    border: none; border-radius: 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px; font-weight: 800;
+    color: var(--white); cursor: pointer;
+    box-shadow: 0 8px 24px rgba(3,191,255,0.35);
+    margin-top: 8px;
+  }
+
+  /* ── PROFILE ── */
+  #profile { background: var(--gray-light); }
+  .profile-header {
+    background: linear-gradient(160deg, var(--dark) 0%, #0d4a6e 100%);
+    padding: 50px 20px 24px;
+  }
+  .profile-top-row {
+    display: flex; align-items: flex-start;
+    justify-content: space-between; margin-bottom: 16px;
+  }
+  .profile-av {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: var(--blue-light);
+    border: 3px solid var(--blue);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    box-shadow: 0 4px 16px rgba(3,191,255,0.3);
+  }
+  .profile-edit-btn {
+    padding: 8px 16px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 10px;
+    color: white; font-size: 12px; font-weight: 700;
+    cursor: pointer;
+  }
+  .profile-name {
+    font-family: 'Nunito', sans-serif;
+    font-size: 22px; font-weight: 900; color: white;
+    margin-bottom: 4px;
+  }
+  .profile-tag { font-size: 13px; color: rgba(255,255,255,0.6); font-weight: 600; }
+  .profile-verified {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(3,191,255,0.2);
+    border: 1px solid rgba(3,191,255,0.4);
+    border-radius: 20px; padding: 4px 10px;
+    font-size: 11px; font-weight: 700; color: var(--blue);
+    margin-top: 8px;
+  }
+  .profile-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1px; background: var(--gray-mid);
+    border-radius: 16px; overflow: hidden;
+    margin: 12px 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .profile-stat {
+    background: var(--white);
+    padding: 14px; text-align: center;
+  }
+  .pstat-val {
+    font-family: 'Nunito', sans-serif;
+    font-size: 20px; font-weight: 900; color: var(--dark);
+  }
+  .pstat-label { font-size: 11px; color: var(--gray); font-weight: 600; }
+
+  .profile-section { margin: 0 20px 12px; }
+  .profile-section-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px; font-weight: 900; color: var(--dark);
+    margin-bottom: 10px;
+  }
+  .trip-history-card {
+    background: var(--white); border-radius: 14px;
+    padding: 12px 14px; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 12px;
+    cursor: pointer;
+  }
+  .th-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .th-info { flex: 1; }
+  .th-dest { font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 800; color: var(--dark); }
+  .th-date { font-size: 12px; color: var(--gray); font-weight: 600; }
+  .th-status {
+    padding: 4px 10px; border-radius: 20px;
+    font-size: 10px; font-weight: 800;
+  }
+  .status-done { background: rgba(16,185,129,0.12); color: var(--green); }
+  .status-upcoming { background: rgba(3,191,255,0.12); color: var(--blue); }
+
+  /* ── PAYMENT ── */
+  #payment { background: var(--gray-light); }
+  .payment-header {
+    background: var(--white);
+    padding: 50px 20px 16px;
+    border-bottom: 1px solid var(--gray-mid);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .payment-content { padding: 20px; }
+  .payment-trip-card {
+    background: var(--white);
+    border-radius: 16px; padding: 16px;
+    margin-bottom: 16px;
+    display: flex; gap: 12px; align-items: center;
+  }
+  .ptc-icon {
+    width: 52px; height: 52px; border-radius: 14px;
+    background: var(--blue-pale);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+  }
+  .ptc-info .ptc-title { font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 900; color: var(--dark); }
+  .ptc-info .ptc-sub { font-size: 12px; color: var(--gray); font-weight: 600; }
+  .pay-methods { margin-bottom: 16px; }
+  .pay-method {
+    background: var(--white); border-radius: 14px;
+    padding: 14px; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 12px;
+    cursor: pointer; border: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .pay-method.sel { border-color: var(--blue); background: var(--blue-pale); }
+  .pay-method-icon {
+    width: 40px; height: 40px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 900;
+  }
+  .bkash-icon { background: #e2136e22; }
+  .nagad-icon { background: #f5820022; }
+  .card-icon { background: var(--blue-pale); }
+  .pay-method-name { font-size: 14px; font-weight: 700; color: var(--dark); flex: 1; }
+  .pay-radio {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 2px solid var(--gray-mid);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .pay-radio.sel { border-color: var(--blue); background: var(--blue); }
+  .pay-radio.sel::after {
+    content: ''; width: 8px; height: 8px;
+    background: white; border-radius: 50%;
+  }
+  .order-summary {
+    background: var(--white); border-radius: 16px; padding: 16px;
+    margin-bottom: 20px;
+  }
+  .os-title { font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 900; color: var(--dark); margin-bottom: 12px; }
+  .os-row {
+    display: flex; justify-content: space-between;
+    font-size: 13px; color: var(--gray); font-weight: 600;
+    padding: 5px 0;
+  }
+  .os-row.total { color: var(--dark); font-weight: 900; font-size: 15px; padding-top: 10px; border-top: 1px solid var(--gray-light); margin-top: 4px; }
+  .pay-btn {
+    width: 100%; height: 54px;
+    background: var(--blue);
+    border: none; border-radius: 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px; font-weight: 800;
+    color: var(--white); cursor: pointer;
+    box-shadow: 0 8px 24px rgba(3,191,255,0.35);
+  }
+
+  /* ── CONFIRMED ── */
+  #confirmed { background: var(--white); align-items: center; justify-content: center; padding: 40px 28px; }
+  .confirmed-icon {
+    width: 100px; height: 100px; border-radius: 50%;
+    background: rgba(16,185,129,0.12);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 52px; margin-bottom: 20px;
+  }
+  .confirmed-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 26px; font-weight: 900; color: var(--dark);
+    text-align: center; margin-bottom: 8px;
+  }
+  .confirmed-sub {
+    font-size: 14px; color: var(--gray); font-weight: 600;
+    text-align: center; margin-bottom: 28px; line-height: 1.5;
+  }
+  .confirmed-card {
+    width: 100%; background: var(--gray-light);
+    border-radius: 20px; padding: 20px;
+    margin-bottom: 28px;
+  }
+  .conf-row {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 10px; font-size: 14px; font-weight: 600; color: var(--dark);
+  }
+  .conf-actions { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+  .btn-chat {
+    width: 100%; height: 52px;
+    background: var(--blue);
+    border: none; border-radius: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px; font-weight: 800; color: white; cursor: pointer;
+  }
+  .btn-home {
+    width: 100%; height: 52px;
+    background: var(--gray-light);
+    border: none; border-radius: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px; font-weight: 700; color: var(--dark); cursor: pointer;
+  }
+  .confirmed-tagline {
+    font-size: 13px; color: var(--gray); font-weight: 600;
+    margin-top: 16px; font-style: italic;
+  }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 80px;
+    background: var(--white);
+    border-top: 1px solid var(--gray-mid);
+    display: flex; align-items: flex-start;
+    padding-top: 10px;
+    z-index: 50;
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; gap: 4px;
+    cursor: pointer; padding-top: 4px;
+  }
+  .nav-icon { font-size: 22px; }
+  .nav-label { font-size: 10px; font-weight: 700; color: var(--gray); }
+  .nav-item.active .nav-label { color: var(--blue); }
+  .nav-active-dot {
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--blue);
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ SPLASH ═══════════ -->
+<div class="phone-shell">
+
+<div id="splash" class="screen active">
+  <div class="splash-logo">
+    <div class="splash-icon">=GO</div>
+    <div class="splash-name">JatraGo</div>
+  </div>
+  <div class="splash-tagline">Travel Made Social.</div>
+  <div class="splash-dots">
+    <div class="splash-dot"></div>
+    <div class="splash-dot"></div>
+    <div class="splash-dot"></div>
+  </div>
+</div>
+
+<!-- ═══════════ ONBOARDING ═══════════ -->
+<div id="onboard" class="screen">
+  <div class="onboard-hero">
+    <div class="ob-circle ob-c1"></div>
+    <div class="ob-circle ob-c2"></div>
+    <div class="ob-circle ob-c3"></div>
+    <div class="onboard-emoji" id="ob-emoji">🏖️</div>
+    <div class="onboard-text">
+      <div class="onboard-badge" id="ob-badge">TRIP SHARING</div>
+      <div class="onboard-title" id="ob-title">Explore Bangladesh<br>Together.</div>
+    </div>
+  </div>
+  <div class="onboard-dots-row">
+    <div class="onboard-dot active" id="od0"></div>
+    <div class="onboard-dot" id="od1"></div>
+    <div class="onboard-dot" id="od2"></div>
+  </div>
+  <div class="onboard-body">
+    <p id="ob-body">Browse real trip plans, join a group, and split the cost. Travel has never been this easy — or this fun.</p>
+  </div>
+  <div class="onboard-actions">
+    <button class="btn-skip" onclick="go('login')">Skip</button>
+    <button class="btn-next" id="ob-btn" onclick="nextSlide()">Next →</button>
+  </div>
+</div>
+
+<!-- ═══════════ LOGIN ═══════════ -->
+<div id="login" class="screen">
+  <div class="login-top">
+    <div class="login-logo-mark">=GO</div>
+    <div class="login-brand">JatraGo</div>
+    <div class="login-sub">Your next Jatra is waiting.</div>
+  </div>
+  <div class="login-form">
+    <div class="login-title">Welcome Back 👋</div>
+    <div class="input-group">
+      <label class="input-label">PHONE NUMBER OR EMAIL</label>
+      <input class="input-field" type="text" placeholder="+880 or email">
+    </div>
+    <div class="input-group">
+      <label class="input-label">PASSWORD</label>
+      <input class="input-field" type="password" placeholder="Enter password">
+    </div>
+    <button class="btn-primary" onclick="go('home')">Log In →</button>
+    <div class="divider-row">
+      <div class="divider-line"></div>
+      <span>or continue with</span>
+      <div class="divider-line"></div>
+    </div>
+    <div class="social-btns">
+      <div class="social-btn" onclick="go('home')">🌐 Google</div>
+      <div class="social-btn" onclick="go('home')">📘 Facebook</div>
+    </div>
+    <div class="footer-link">New to JatraGo? <span onclick="go('home')">Sign Up Free</span></div>
+  </div>
+</div>
+
+<!-- ═══════════ HOME FEED ═══════════ -->
+<div id="home" class="screen">
+  <div class="home-header">
+    <div class="home-header-top">
+      <div>
+        <div class="home-greeting">Good morning,</div>
+        <div class="home-name">Manzar 👋</div>
+      </div>
+      <div class="header-icons">
+        <div class="header-icon">🔍</div>
+        <div class="header-icon">🔔<div class="notif-badge">3</div></div>
+      </div>
+    </div>
+    <div class="search-bar">🔍 &nbsp;Search destinations, trips...</div>
+  </div>
+  <div class="chips-row">
+    <div class="chip active">All Trips</div>
+    <div class="chip">This Weekend</div>
+    <div class="chip">Under ৳2,000</div>
+    <div class="chip">Cox's Bazar</div>
+    <div class="chip">Sylhet</div>
+    <div class="chip">🚺 Female Only</div>
+    <div class="chip">⭐ Premium</div>
+  </div>
+  <div class="scroll-content" style="padding-bottom:90px;">
+    <div class="feed-section">
+      <div class="section-label">🔥 Trending This Week <span class="see-all">See all</span></div>
+
+      <div class="trip-card" onclick="go('trip-detail')">
+        <div class="trip-card-img beach">
+          🏖️
+          <div class="trip-card-badges">
+            <span class="badge badge-open">🟢 Open</span>
+            <span class="badge badge-hot">🔥 Hot</span>
+          </div>
+          <div class="spots-badge">👥 2 spots left</div>
+        </div>
+        <div class="trip-card-body">
+          <div class="trip-destination">Cox's Bazar Weekend 🏖️</div>
+          <div class="trip-meta-row">
+            <span class="trip-meta">📅 Jun 12–14</span>
+            <span class="trip-meta">🚌 AC Bus</span>
+            <span class="trip-meta">🏨 Hotel Incl.</span>
+          </div>
+          <div class="trip-organizer">
+            <div class="org-avatar">😊</div>
+            <div>
+              <div class="org-name">@nadir_travels ✅</div>
+              <div class="org-verified">Verified · ⭐ 4.9 (18 trips)</div>
+            </div>
+          </div>
+          <div class="trip-price-row">
+            <div>
+              <div class="trip-price">৳1,800</div>
+              <div class="price-label">per person</div>
+            </div>
+            <button class="btn-join" onclick="event.stopPropagation(); go('trip-detail')">Join Trip →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="trip-card" onclick="go('trip-detail')">
+        <div class="trip-card-img forest">
+          🌿
+          <div class="trip-card-badges">
+            <span class="badge badge-female">🚺 Female Only</span>
+          </div>
+          <div class="spots-badge">👥 3 spots left</div>
+        </div>
+        <div class="trip-card-body">
+          <div class="trip-destination">Sundarbans Adventure 🌿</div>
+          <div class="trip-meta-row">
+            <span class="trip-meta">📅 Jun 20–22</span>
+            <span class="trip-meta">🛥️ Boat</span>
+            <span class="trip-meta">🏕️ Camp</span>
+          </div>
+          <div class="trip-organizer">
+            <div class="org-avatar">🌺</div>
+            <div>
+              <div class="org-name">@sara_travels ✅</div>
+              <div class="org-verified">Verified · ⭐ 4.8 (11 trips)</div>
+            </div>
+          </div>
+          <div class="trip-price-row">
+            <div>
+              <div class="trip-price">৳2,400</div>
+              <div class="price-label">per person</div>
+            </div>
+            <button class="btn-join" onclick="event.stopPropagation(); go('trip-detail')">Join Trip →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-label">✨ Recommended for You <span class="see-all">See all</span></div>
+
+      <div class="trip-card" onclick="go('trip-detail')">
+        <div class="trip-card-img mountain">
+          🏔️
+          <div class="trip-card-badges">
+            <span class="badge badge-premium">⭐ Premium Board</span>
+          </div>
+          <div class="spots-badge">👥 4 spots left</div>
+        </div>
+        <div class="trip-card-body">
+          <div class="trip-destination">Bandarban Highlands 🏔️</div>
+          <div class="trip-meta-row">
+            <span class="trip-meta">📅 Jul 4–7</span>
+            <span class="trip-meta">🚌 Bus + Jeep</span>
+            <span class="trip-meta">🏕️ Camp</span>
+          </div>
+          <div class="trip-organizer">
+            <div class="org-avatar">🧗</div>
+            <div>
+              <div class="org-name">@mountain_rafiq ✅</div>
+              <div class="org-verified">Verified · ⭐ 5.0 (24 trips)</div>
+            </div>
+          </div>
+          <div class="trip-price-row">
+            <div>
+              <div class="trip-price">৳3,200</div>
+              <div class="price-label">per person</div>
+            </div>
+            <button class="btn-join" onclick="event.stopPropagation(); go('trip-detail')">Join Trip →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Bottom Nav -->
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="go('home')">
+      <div class="nav-icon">🏠</div>
+      <div class="nav-label" style="color:var(--blue)">Home</div>
+      <div class="nav-active-dot"></div>
+    </div>
+    <div class="nav-item" onclick="go('home')">
+      <div class="nav-icon">🗺️</div>
+      <div class="nav-label">Explore</div>
+    </div>
+    <div class="nav-item" onclick="go('create')">
+      <div style="width:48px;height:48px;background:var(--blue);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-top:-16px;box-shadow:0 8px 20px rgba(3,191,255,0.4);">➕</div>
+      <div class="nav-label">Create</div>
+    </div>
+    <div class="nav-item" onclick="go('home')">
+      <div class="nav-icon">💬</div>
+      <div class="nav-label">Chats</div>
+    </div>
+    <div class="nav-item" onclick="go('profile')">
+      <div class="nav-icon">👤</div>
+      <div class="nav-label">Profile</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ TRIP DETAIL ═══════════ -->
+<div id="trip-detail" class="screen">
+  <div class="detail-hero">
+    🏖️
+    <div class="detail-back" onclick="go('home')">←</div>
+    <div class="detail-share">↗️</div>
+    <div class="detail-status">🟢 Open — 2 Spots Left</div>
+  </div>
+  <div class="scroll-content" style="padding-bottom:100px;">
+    <div class="detail-content">
+      <div class="detail-title">Cox's Bazar Weekend Getaway</div>
+      <div class="detail-org-row">
+        <div class="org-av2">😊</div>
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--dark);">@nadir_travels ✅ Verified Jatra Tripper</div>
+          <div style="font-size:11px;color:var(--gray);font-weight:600;">⭐ 4.9 · 18 trips organized</div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">📅</div>
+          <div class="stat-label">DATES</div>
+          <div class="stat-value">Jun 12–14</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💰</div>
+          <div class="stat-label">COST / PERSON</div>
+          <div class="stat-value">৳1,800</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">👥</div>
+          <div class="stat-label">GROUP</div>
+          <div class="stat-value">4 of 6</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🚌</div>
+          <div class="stat-label">TRANSPORT</div>
+          <div class="stat-value">Greenline AC</div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-card-title">What's Included</div>
+        <div class="include-item"><span class="include-icon">✅</span> Round-trip AC bus (Dhaka → Cox's)</div>
+        <div class="include-item"><span class="include-icon">✅</span> 2 nights hotel accommodation</div>
+        <div class="include-item"><span class="include-icon">✅</span> 1 group dinner</div>
+        <div class="include-item"><span class="include-icon">❌</span> Personal meals (Day 1, 2 lunch)</div>
+        <div class="include-item"><span class="include-icon">❌</span> Water activities & shopping</div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-card-title">Trip Description</div>
+        <p style="font-size:13px;color:var(--gray);line-height:1.6;font-weight:600;">"Hey everyone! Planning a relaxed beach weekend — nothing too hectic. We'll leave Friday night, reach Cox's by morning, spend two full days at the beach, and head back Sunday night. The group has 2 students and 2 young professionals so far. Join in!"</p>
+      </div>
+
+      <div class="section-card">
+        <div class="section-card-title">Group Members (4/6)</div>
+        <div class="members-row">
+          <div class="member-card">
+            <div class="member-av">😊</div>
+            <div class="member-name">Nadir</div>
+            <div class="member-badge">✅ Host</div>
+          </div>
+          <div class="member-card">
+            <div class="member-av">🧑</div>
+            <div class="member-name">Rahim</div>
+            <div class="member-badge">✅</div>
+          </div>
+          <div class="member-card">
+            <div class="member-av">👩</div>
+            <div class="member-name">Fatima</div>
+            <div class="member-badge">✅</div>
+          </div>
+          <div class="member-card">
+            <div class="member-av">🧑</div>
+            <div class="member-name">Karim</div>
+            <div class="member-badge">✅</div>
+          </div>
+          <div class="member-card">
+            <div class="add-member">+</div>
+            <div class="member-name">Open</div>
+            <div class="member-badge">Spot</div>
+          </div>
+          <div class="member-card">
+            <div class="add-member">+</div>
+            <div class="member-name">Open</div>
+            <div class="member-badge">Spot</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-card-title">Cost Breakdown</div>
+        <div class="price-breakdown">
+          <div class="price-row"><span>🚌 Bus (round trip)</span><span>৳1,200</span></div>
+          <div class="price-row"><span>🏨 Hotel (2 nights ÷ 6)</span><span>৳400</span></div>
+          <div class="price-row"><span>🍽️ Group dinner</span><span>৳200</span></div>
+          <div class="price-row total"><span>Total per person</span><span>৳1,800</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="join-bar">
+    <div class="join-price">
+      <div class="join-price-label">Your share</div>
+      <div class="join-price-val">৳1,800</div>
+    </div>
+    <button class="btn-join-big" onclick="go('payment')">Join This Trip →</button>
+  </div>
+</div>
+
+<!-- ═══════════ CREATE BOARD ═══════════ -->
+<div id="create" class="screen">
+  <div class="create-header">
+    <div class="back-btn" onclick="go('home')">←</div>
+    <div class="screen-title">Create Trip Board</div>
+  </div>
+  <div class="scroll-content" style="padding-bottom:20px;">
+    <div class="create-form">
+      <div>
+        <label class="form-label">TRIP TITLE</label>
+        <input class="form-input" placeholder='e.g. "Cox's Bazar Weekend — 3D2N"'>
+      </div>
+      <div>
+        <label class="form-label">DESTINATION 📍</label>
+        <input class="form-input" placeholder="Where are you going?">
+      </div>
+      <div>
+        <label class="form-label">TRAVEL DATES 📅</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input class="form-input" type="date" placeholder="Start">
+          <input class="form-input" type="date" placeholder="End">
+        </div>
+      </div>
+      <div>
+        <label class="form-label">GROUP SIZE 👥</label>
+        <div class="stepper-row">
+          <button class="step-btn" onclick="step(-1)">−</button>
+          <div class="step-val" id="group-size">4</div>
+          <button class="step-btn" onclick="step(1)">+</button>
+          <span style="font-size:13px;color:var(--gray);font-weight:600;">travelers (including you)</span>
+        </div>
+      </div>
+      <div>
+        <label class="form-label">COST PER PERSON 💰</label>
+        <input class="form-input" placeholder="৳ Estimated amount">
+      </div>
+      <div>
+        <label class="form-label">TRANSPORT 🚌</label>
+        <div class="select-grid">
+          <div class="select-option sel" id="opt-bus" onclick="selOpt('bus')">🚌 Bus</div>
+          <div class="select-option" id="opt-train" onclick="selOpt('train')">🚂 Train</div>
+          <div class="select-option" id="opt-plane" onclick="selOpt('plane')">✈️ Plane</div>
+          <div class="select-option" id="opt-boat" onclick="selOpt('boat')">🛥️ Boat</div>
+        </div>
+      </div>
+      <div>
+        <label class="form-label">TRIP DESCRIPTION</label>
+        <textarea class="form-textarea" placeholder="Tell travelers what this trip is about. Who's it for? What's the vibe?"></textarea>
+      </div>
+      <div>
+        <label class="form-label">FEMALE-ONLY GROUP?</label>
+        <div class="select-grid">
+          <div class="select-option" id="opt-yes" onclick="selGender('yes')">🚺 Yes</div>
+          <div class="select-option sel" id="opt-no" onclick="selGender('no')">👥 No</div>
+        </div>
+      </div>
+      <button class="create-submit" onclick="go('home')">🚀 Publish Trip Board</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ PROFILE ═══════════ -->
+<div id="profile" class="screen">
+  <div class="profile-header">
+    <div class="status-bar dark" style="position:static;padding:0 0 16px 0;background:transparent;">
+      <span style="font-family:Nunito;font-weight:900;font-size:14px;color:white;">My Profile</span>
+      <span style="cursor:pointer;font-size:18px;">⚙️</span>
+    </div>
+    <div class="profile-top-row">
+      <div class="profile-av">🧑</div>
+      <button class="profile-edit-btn">✏️ Edit Profile</button>
+    </div>
+    <div class="profile-name">Manzar Miftah</div>
+    <div class="profile-tag">📍 Dhaka · Loves beach & mountain trips</div>
+    <div class="profile-verified">✅ Verified Jatra Tripper · ⭐ Premium</div>
+  </div>
+
+  <div class="profile-stats">
+    <div class="profile-stat">
+      <div class="pstat-val">7</div>
+      <div class="pstat-label">Trips</div>
+    </div>
+    <div class="profile-stat">
+      <div class="pstat-val">34</div>
+      <div class="pstat-label">Buddies</div>
+    </div>
+    <div class="profile-stat">
+      <div class="pstat-val">4.8 ⭐</div>
+      <div class="pstat-label">Rating</div>
+    </div>
+  </div>
+
+  <div class="scroll-content" style="padding-bottom:90px;">
+    <div class="profile-section">
+      <div class="profile-section-title">My Trips</div>
+      <div class="trip-history-card">
+        <div class="th-icon" style="background:rgba(3,191,255,0.1);">🏖️</div>
+        <div class="th-info">
+          <div class="th-dest">Cox's Bazar</div>
+          <div class="th-date">March 14–16, 2025</div>
+        </div>
+        <div class="th-status status-done">✅ Done</div>
+      </div>
+      <div class="trip-history-card">
+        <div class="th-icon" style="background:rgba(16,185,129,0.1);">🌿</div>
+        <div class="th-info">
+          <div class="th-dest">Sundarbans</div>
+          <div class="th-date">Feb 8–10, 2025</div>
+        </div>
+        <div class="th-status status-done">✅ Done</div>
+      </div>
+      <div class="trip-history-card" onclick="go('trip-detail')">
+        <div class="th-icon" style="background:rgba(3,191,255,0.1);">🏔️</div>
+        <div class="th-info">
+          <div class="th-dest">Bandarban Highlands</div>
+          <div class="th-date">Jul 4–7, 2025</div>
+        </div>
+        <div class="th-status status-upcoming">🕐 Upcoming</div>
+      </div>
+    </div>
+
+    <div class="profile-section">
+      <div class="profile-section-title">My Trip Boards</div>
+      <div class="trip-history-card">
+        <div class="th-icon" style="background:rgba(255,200,2,0.15);">🍵</div>
+        <div class="th-info">
+          <div class="th-dest">Sylhet Tea Garden Tour</div>
+          <div class="th-date">👥 5/6 spots filled · Jun 28</div>
+        </div>
+        <div class="th-status" style="background:rgba(16,185,129,0.12);color:var(--green);">🟢 Open</div>
+      </div>
+    </div>
+
+    <div style="margin:0 20px 20px;">
+      <button style="width:100%;height:48px;background:var(--gray-light);border:none;border-radius:14px;font-family:Nunito;font-size:14px;font-weight:700;color:var(--gray);cursor:pointer;" onclick="go('home')">← Back to Feed</button>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="go('home')"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></div>
+    <div class="nav-item"><div class="nav-icon">🗺️</div><div class="nav-label">Explore</div></div>
+    <div class="nav-item" onclick="go('create')">
+      <div style="width:48px;height:48px;background:var(--blue);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-top:-16px;box-shadow:0 8px 20px rgba(3,191,255,0.4);">➕</div>
+      <div class="nav-label">Create</div>
+    </div>
+    <div class="nav-item"><div class="nav-icon">💬</div><div class="nav-label">Chats</div></div>
+    <div class="nav-item active" onclick="go('profile')"><div class="nav-icon">👤</div><div class="nav-label" style="color:var(--blue)">Profile</div><div class="nav-active-dot"></div></div>
+  </div>
+</div>
+
+<!-- ═══════════ PAYMENT ═══════════ -->
+<div id="payment" class="screen">
+  <div class="payment-header">
+    <div class="back-btn" onclick="go('trip-detail')">←</div>
+    <div class="screen-title">Confirm Your Spot</div>
+  </div>
+  <div class="scroll-content" style="padding-bottom:20px;">
+    <div class="payment-content">
+      <div class="payment-trip-card">
+        <div class="ptc-icon">🏖️</div>
+        <div class="ptc-info">
+          <div class="ptc-title">Cox's Bazar Weekend</div>
+          <div class="ptc-sub">📅 Jun 12–14 · 👥 Your spot confirmed</div>
+        </div>
+      </div>
+
+      <div style="font-family:Nunito;font-size:14px;font-weight:900;color:var(--dark);margin-bottom:10px;">Choose Payment Method</div>
+      <div class="pay-methods">
+        <div class="pay-method sel" onclick="selectPay(this)">
+          <div class="pay-method-icon bkash-icon">💚</div>
+          <div class="pay-method-name">bKash</div>
+          <div class="pay-radio sel"></div>
+        </div>
+        <div class="pay-method" onclick="selectPay(this)">
+          <div class="pay-method-icon nagad-icon">🟠</div>
+          <div class="pay-method-name">Nagad</div>
+          <div class="pay-radio"></div>
+        </div>
+        <div class="pay-method" onclick="selectPay(this)">
+          <div class="pay-method-icon card-icon">💳</div>
+          <div class="pay-method-name">Debit / Credit Card</div>
+          <div class="pay-radio"></div>
+        </div>
+      </div>
+
+      <div class="order-summary">
+        <div class="os-title">Order Summary</div>
+        <div class="os-row"><span>Trip cost</span><span>৳1,714</span></div>
+        <div class="os-row"><span>JatraGo service fee (5%)</span><span>৳86</span></div>
+        <div class="os-row total"><span>Total</span><span>৳1,800</span></div>
+      </div>
+
+      <p style="font-size:11px;color:var(--gray);font-weight:600;text-align:center;margin-bottom:16px;">🔒 Payment is secure and encrypted. Free cancellation up to 48 hours before departure.</p>
+
+      <button class="pay-btn" onclick="go('confirmed')">Pay ৳1,800 & Confirm Spot →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ CONFIRMED ═══════════ -->
+<div id="confirmed" class="screen">
+  <div class="status-bar dark" style="position:static;background:transparent;color:var(--dark);"></div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;">
+    <div class="confirmed-icon">✅</div>
+    <div class="confirmed-title">You're Going on a Jatra!</div>
+    <div class="confirmed-sub">Your spot is confirmed. Get ready for Cox's Bazar. Your crew is waiting! 🏖️</div>
+    <div class="confirmed-card">
+      <div class="conf-row">🏖️ <strong>Cox's Bazar Weekend Getaway</strong></div>
+      <div class="conf-row">📅 <span>June 12–14, 2025</span></div>
+      <div class="conf-row">💰 <span>৳1,800 paid via bKash</span></div>
+      <div class="conf-row">👥 <span>Group of 5 — 1 spot remaining</span></div>
+    </div>
+    <div class="conf-actions">
+      <button class="btn-chat">💬 Open Group Chat</button>
+      <button class="btn-home" onclick="go('home')">← Back to Feed</button>
+    </div>
+    <div class="confirmed-tagline">"Your crew is waiting. See you on the Jatra!"</div>
+  </div>
+</div>
+
+</div><!-- /phone-shell -->
+
+<script>
+// Screen navigation
+function go(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screen).classList.add('active');
+  // scroll to top
+  const sc = document.getElementById(screen).querySelector('.scroll-content');
+  if(sc) sc.scrollTop = 0;
+}
+
+// Auto advance splash
+setTimeout(() => go('onboard'), 2200);
+
+// Onboarding slides
+let slide = 0;
+const slides = [
+  { emoji:'🏖️', badge:'TRIP SHARING', title:'Explore Bangladesh<br>Together.', body:'Browse real trip plans, join a group, and split the cost. Travel has never been this easy — or this fun.' },
+  { emoji:'🔐', badge:'100% SAFE', title:'Travel Safe.<br>Always.', body:'Every JatraGo user is NID-verified. Female-friendly groups, 24/7 support, and trip ratings keep our community trusted.' },
+  { emoji:'🤝', badge:'COMMUNITY', title:'Find Your<br>People.', body:'From Cox\'s Bazar to Sundarbans, thousands of travelers are heading where you want to go. JatraGo brings them together.' },
+];
+function nextSlide() {
+  slide++;
+  if(slide >= slides.length) { go('login'); return; }
+  const s = slides[slide];
+  document.getElementById('ob-emoji').textContent = s.emoji;
+  document.getElementById('ob-badge').textContent = s.badge;
+  document.getElementById('ob-title').innerHTML = s.title;
+  document.getElementById('ob-body').textContent = s.body;
+  document.getElementById('ob-btn').textContent = slide === slides.length-1 ? 'Get Started →' : 'Next →';
+  [0,1,2].forEach(i => {
+    document.getElementById('od'+i).classList.toggle('active', i===slide);
+  });
+}
+
+// Group size stepper
+let gs = 4;
+function step(d) {
+  gs = Math.max(2, Math.min(12, gs+d));
+  document.getElementById('group-size').textContent = gs;
+}
+
+// Transport selector
+function selOpt(id) {
+  ['bus','train','plane','boat'].forEach(o => document.getElementById('opt-'+o).classList.remove('sel'));
+  document.getElementById('opt-'+id).classList.add('sel');
+}
+function selGender(id) {
+  ['yes','no'].forEach(o => document.getElementById('opt-'+o).classList.remove('sel'));
+  document.getElementById('opt-'+id).classList.add('sel');
+}
+
+// Payment selector
+function selectPay(el) {
+  document.querySelectorAll('.pay-method').forEach(m => {
+    m.classList.remove('sel');
+    m.querySelector('.pay-radio').classList.remove('sel');
+  });
+  el.classList.add('sel');
+  el.querySelector('.pay-radio').classList.add('sel');
+}
+</script>
+</body>
+</html>
